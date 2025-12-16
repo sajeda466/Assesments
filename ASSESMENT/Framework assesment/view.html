@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>View Guest Submissions</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+      background-color: #f4f7f8;
+      color: #333;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 1rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+    }
+
+    th, td {
+      border: 1px solid #ccc;
+      padding: 0.75rem;
+      text-align: left;
+    }
+
+    th {
+      background-color: #007BFF;
+      color: white;
+    }
+
+    .no-data {
+      text-align: center;
+      margin-top: 2rem;
+      font-weight: bold;
+      color: #555;
+    }
+
+    #clearBtn {
+      background-color: #d93025;
+      border: none;
+      color: white;
+      padding: 0.5rem 1rem;
+      cursor: pointer;
+      border-radius: 4px;
+      margin-top: 1rem;
+    }
+
+    #clearBtn:hover {
+      background-color: #a3261c;
+    }
+
+    .back-link {
+      display: block;
+      text-align: center;
+      margin-top: 2rem;
+      font-weight: 600;
+      text-decoration: none;
+      color: #007BFF;
+    }
+
+    .back-link:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 600px) {
+      table, thead, tbody, th, td, tr { 
+        display: block; 
+      }
+
+      th {
+        position: absolute;
+        top: -9999px;
+        left: -9999px;
+      }
+
+      tr {
+        border: 1px solid #ccc;
+        margin-bottom: 1rem;
+        padding: 0.5rem;
+      }
+
+      td {
+        border: none;
+        position: relative;
+        padding-left: 50%;
+      }
+
+      td::before {
+        position: absolute;
+        top: 0.75rem;
+        left: 0.75rem;
+        width: 45%;
+        white-space: nowrap;
+        font-weight: bold;
+        content: attr(data-label);
+      }
+    }
+  </style>
+</head>
+<body>
+  <h2>Submitted Guest Registrations</h2>
+  <div id="tableContainer"></div>
+  <button id="clearBtn">Clear All Submissions</button>
+
+  <a href="index.html" class="back-link">Go Back to Form</a>
+
+  <script>
+    const tableContainer = document.getElementById('tableContainer');
+    const clearBtn = document.getElementById('clearBtn');
+
+    function renderTable() {
+      const submissions = JSON.parse(localStorage.getItem('guestSubmissions')) || [];
+
+      if (submissions.length === 0) {
+        tableContainer.innerHTML = '<p class="no-data">No data available</p>';
+        clearBtn.style.display = 'none';
+        return;
+      }
+
+      clearBtn.style.display = 'inline-block';
+
+      let tableHTML = '<table><thead><tr>' +
+        '<th>Full Name</th>' +
+        '<th>Phone Number</th>' +
+        '<th>Email Address</th>' +
+        '<th>Aadhar Card Number</th>' +
+        '<th>Check In Date</th>' +
+        '<th>Check Out Date</th>' +
+        '<th>Purpose of Visit</th>' +
+        '</tr></thead><tbody>';
+
+      submissions.forEach(submission => {
+        tableHTML += `<tr>
+          <td data-label="Full Name">${submission.fullName}</td>
+          <td data-label="Phone Number">${submission.phoneNumber}</td>
+          <td data-label="Email Address">${submission.email}</td>
+          <td data-label="Aadhar Card Number">${submission.aadharNumber}</td>
+          <td data-label="Check In Date">${submission.checkInDate}</td>
+          <td data-label="Check Out Date">${submission.checkOutDate}</td>
+          <td data-label="Purpose of Visit">${submission.purposeOfVisit}</td>
+        </tr>`;
+      });
+
+      tableHTML += '</tbody></table>';
+      tableContainer.innerHTML = tableHTML;
+    }
+
+    clearBtn.addEventListener('click', () => {
+      if (confirm('Are you sure you want to clear all submissions?')) {
+        localStorage.removeItem('guestSubmissions');
+        renderTable();
+      }
+    });
+
+    // Initial render
+    renderTable();
+  </script>
+</body>
+</html>

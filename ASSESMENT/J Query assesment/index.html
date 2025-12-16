@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>jQuery Assessment 3 - My Tasks</title>
+
+  <!-- Google font (optional) -->
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg: #ffffff;
+      --muted: #f2f7f3;
+      --accent: #2e8b57; /* green */
+      --accent-weak: #e9f6ec;
+      --text: #264d3a;
+      --card-shadow: rgba(30,30,30,0.06);
+      --danger: #d9534f;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: "Montserrat", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: pink;
+      color:var(--text);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      display:flex;
+      align-items:flex-start;
+      justify-content:center;
+      padding:32px 16px;
+    }
+
+    .container{
+      width:760px;
+      max-width:100%;
+      background:var(--bg);
+      border-radius:6px;
+      box-shadow: 0 6px 18px var(--card-shadow);
+      padding:36px 48px;
+      margin-bottom:32px;
+    }
+
+    h1{
+      text-align:center;
+      margin:0 0 18px;
+      font-weight:700;
+      color:var(--accent);
+      font-size:28px;
+    }
+
+    .subtitle{
+      text-align:center;
+      color:#6a7b72;
+      margin-bottom:26px;
+      font-weight:500;
+    }
+
+    .tasks{
+      max-width:640px;
+      margin:0 auto 26px;
+    }
+
+    .task-item{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background:var(--accent-weak);
+      border-radius:4px;
+      padding:14px 42px;
+      margin:12px 0;
+      position:relative;
+      color:var(--text);
+      font-weight:600;
+      box-shadow: 0 1px 0 rgba(0,0,0,0.02);
+    }
+
+    .task-item .remove{
+      position:absolute;
+      right:14px;
+      top:50%;
+      transform:translateY(-50%);
+      width:28px;
+      height:28px;
+      border-radius:3px;
+      border: none;
+      background: transparent;
+      color:#4f7c5f;
+      font-weight:700;
+      cursor:pointer;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      transition: all .12s ease;
+    }
+
+    .task-item .remove:hover{ transform:translateY(-50%) scale(1.08); color:var(--danger) }
+
+    /* input area */
+    .input-row{
+      display:flex;
+      max-width:640px;
+      margin: 18px auto 8px;
+      align-items:center;
+      gap:8px;
+    }
+
+    .input-row input[type="text"]{
+      flex:1;
+      padding:10px 12px;
+      border-radius:3px;
+      border:1px solid #d9d9d9;
+      font-size:14px;
+      outline:none;
+    }
+
+    .input-row button.add{
+      width:44px;
+      height:38px;
+      border-radius:3px;
+      border: none;
+      background:var(--accent);
+      color:white;
+      font-weight:700;
+      cursor:pointer;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+
+    .message{
+      text-align:center;
+      color:#2f6f4d;
+      font-weight:500;
+      margin-top:8px;
+      min-height:18px;
+    }
+
+    /* small screens adjust spacing + font sizes */
+    @media (max-width:480px){
+      .container{ padding:24px 18px }
+      h1{ font-size:22px }
+      .task-item{ padding:12px 18px; font-size:14px; justify-content:flex-start }
+      .task-item .remove{ right:10px }
+      .input-row{ padding:0 6px }
+    }
+
+    /* portrait tablets */
+    @media (max-width:720px){
+      .container{ width:92% }
+    }
+
+    /* subtle animation on add/remove */
+    .fade-in{
+      animation: fadeIn .2s ease both;
+    }
+    .fade-out{
+      animation: fadeOut .18s ease both;
+    }
+    @keyframes fadeIn{ from{opacity:0; transform:translateY(-6px)} to{opacity:1; transform:none} }
+    @keyframes fadeOut{ from{opacity:1; height:auto} to{opacity:0; height:0; margin:0; padding:0} }
+  </style>
+</head>
+<body>
+
+  <div class="container" role="main" aria-labelledby="main-title">
+    <h1 id="main-title">My Tasks:</h1>
+    <div class="subtitle">jQuery Assessment 3 — responsive task list</div>
+
+    <div class="tasks" id="tasksList" aria-live="polite">
+      <!-- tasks injected here -->
+    </div>
+
+    <div class="input-row" aria-label="Add new task">
+      <input id="taskInput" type="text" placeholder="Add Task" aria-describedby="msg" />
+      <button id="addBtn" class="add" title="Add task" aria-label="Add task">+</button>
+    </div>
+
+    <div id="msg" class="message" role="status" aria-live="polite"></div>
+  </div>
+
+  <!-- jQuery CDN -->
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+  <script>
+    /* ------- Simple Task App using jQuery + localStorage ------- */
+    (function($){
+      const STORAGE_KEY = 'jq_assessment_tasks_v1';
+      const $tasks = $('#tasksList');
+      const $input = $('#taskInput');
+      const $msg = $('#msg');
+
+      // load tasks from localStorage
+      function loadTasks(){
+        const raw = localStorage.getItem(STORAGE_KEY) || '[]';
+        try {
+          return JSON.parse(raw);
+        } catch(e){
+          console.error('corrupt storage, resetting', e);
+          localStorage.setItem(STORAGE_KEY, '[]');
+          return [];
+        }
+      }
+
+      function saveTasks(tasks){
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+      }
+
+      function showMessage(text, timeout=2500){
+        $msg.text(text);
+        if(timeout){
+          setTimeout(()=>{ $msg.fadeOut(200, ()=> $msg.text('').show() ); }, timeout);
+        }
+      }
+
+      function render(){
+        $tasks.empty();
+        const tasks = loadTasks();
+        if(tasks.length === 0){
+          $tasks.append('<div style="text-align:center;color:#8aa79a;margin:18px 0">No tasks yet</div>');
+          return;
+        }
+        tasks.forEach((t, idx) => {
+          const $item = $(
+            `<div class="task-item fade-in" data-index="${idx}">
+                <span class="task-text" style="pointer-events:none">${escapeHtml(t)}</span>
+                <button class="remove" title="Remove task" aria-label="Remove">×</button>
+             </div>`
+          );
+          $tasks.append($item);
+        });
+      }
+
+      function addTask(value){
+        value = value && value.trim();
+        if(!value){
+          showMessage('Please enter a valid task (non-empty).', 2400);
+          return false;
+        }
+        // prevent duplicates (case-insensitive)
+        const tasks = loadTasks();
+        const exists = tasks.some(t => t.toLowerCase() === value.toLowerCase());
+        if(exists){
+          showMessage('Task already exists. Add a different one.', 2400);
+          return false;
+        }
+        tasks.push(value);
+        saveTasks(tasks);
+        render();
+        showMessage('Task added ✔', 1800);
+        return true;
+      }
+
+      function removeTask(index){
+        let tasks = loadTasks();
+        const removed = tasks.splice(index,1);
+        saveTasks(tasks);
+        // animate removal for accessibility
+        const $el = $tasks.find(`[data-index="${index}"]`);
+        $el.addClass('fade-out');
+        setTimeout(()=> {
+          // after animation -> re-render (reindexes)
+          render();
+          showMessage('Task removed', 1400);
+        }, 200);
+      }
+
+      // escape HTML to prevent injection when rendering
+      function escapeHtml(s){
+        return $('<div>').text(s).html();
+      }
+
+      // initial seed to match screenshot sample tasks if storage empty
+      function seedIfEmpty(){
+        const tasks = loadTasks();
+        if(tasks.length === 0){
+          const sample = ['C++', 'Data-Structures'];
+          saveTasks(sample);
+        }
+      }
+
+      // Event wiring
+      $(function(){
+        seedIfEmpty();
+        render();
+
+        // add on click
+        $('#addBtn').on('click', function(){
+          const ok = addTask($input.val());
+          if(ok) $input.val('').focus();
+        });
+
+        // add on Enter
+        $input.on('keypress', function(e){
+          if(e.key === 'Enter'){
+            const ok = addTask($(this).val());
+            if(ok) $(this).val('');
+          }
+        });
+
+        // delegate remove click
+        $tasks.on('click', '.remove', function(e){
+          const $parent = $(this).closest('.task-item');
+          const idx = Number($parent.attr('data-index'));
+          // confirmation for remove
+          if(confirm('Are you sure you want to remove this task?')){
+            removeTask(idx);
+          } else {
+            showMessage('Cancel removal', 900);
+          }
+        });
+
+        // keyboard accessibility: focus input on container double-click (helpful)
+        $('.container').on('dblclick', function(){ $input.focus(); });
+
+        // small UX: clear message on input focus
+        $input.on('focus', function(){ $msg.text(''); });
+      });
+
+    })(jQuery);
+  </script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+.outer-box {
+  border: 4px solid #00bcd4;
+  padding: 20px;
+  margin: 20px;
+  width: 600px;
+  margin: 40px auto;
+  box-shadow: 5px 5px 5px gray;
+}
+
+
+.header-box {
+  border: 4px solid #4CAF50;
+  padding: 15px;
+  margin: 10px;
+  transition: 0.2s ease-in;
+}
+.header-box:hover{
+    transform: scale(1.03);
+      box-shadow: 5px 5px 5px gray;
+
+}
+
+.desc {
+  margin-left: 10px;
+}
+
+.list-box {
+  border: 4px solid #00008b;
+  padding: 15px;
+  margin: 10px;
+  font-family: cursive;
+  transition: 0.2s ease-in;
+}
+.list-box:hover{
+    transform: scale(1.03);
+      box-shadow: 5px 5px 5px gray;
+}
+
+/*# sourceMappingURL=main.css.map */

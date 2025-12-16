@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hotel Management Guest Registration</title>
+  <style>
+    /* Reset */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      padding: 20px;
+      margin: 0;
+      color: #333;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    form {
+      max-width: 600px;
+      background: #fff;
+      margin: 0 auto;
+      padding: 20px;
+      border-radius: 5px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    label {
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="tel"],
+    input[type="date"],
+    select {
+      padding: 10px;
+      font-size: 1rem;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      transition: border-color 0.3s ease;
+    }
+
+    input[type="text"]:focus,
+    input[type="email"]:focus,
+    input[type="tel"]:focus,
+    input[type="date"]:focus,
+    select:focus {
+      border-color: #007bff;
+      outline: none;
+    }
+
+    .error-message {
+      color: #d93025;
+      font-size: 0.875rem;
+      margin-top: 4px;
+      display: none;
+    }
+
+    .success-message {
+      background-color: #d4edda;
+      border: 1px solid #c3e6cb;
+      color: #155724;
+      padding: 12px;
+      margin-bottom: 15px;
+      text-align: center;
+      border-radius: 4px;
+      display: none;
+      font-weight: 600;
+    }
+
+    .buttons {
+      display: flex;
+      justify-content: space-between;
+    }
+
+    button {
+      cursor: pointer;
+      background-color: #007bff;
+      border: none;
+      color: white;
+      padding: 12px 25px;
+      font-size: 1rem;
+      font-weight: 600;
+      border-radius: 4px;
+      transition: background-color 0.3s ease;
+    }
+
+    button:hover {
+      background-color: #0056b3;
+    }
+
+    @media (min-width: 600px) {
+      .row {
+        display: flex;
+        gap: 15px;
+      }
+      .row .form-group {
+        flex: 1;
+      }
+    }
+
+    .view-link {
+      text-align: center;
+      margin: 20px 0 0;
+      font-weight: 600;
+    }
+    .view-link a {
+      text-decoration: none;
+      color: #007bff;
+      transition: color 0.3s;
+    }
+    .view-link a:hover {
+      color: #0056b3;
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Hotel Guest Registration Form</h1>
+
+  <div id="successMessage" class="success-message">Data saved successfully!</div>
+
+  <form id="guestForm" novalidate>
+    <div class="row">
+      <div class="form-group">
+        <label for="fullName">Full Name *</label>
+        <input type="text" id="fullName" name="fullName" placeholder="Enter your full name" required />
+        <div class="error-message" id="fullNameError"></div>
+      </div>
+      <div class="form-group">
+        <label for="phoneNumber">Phone Number *</label>
+        <input type="tel" id="phoneNumber" name="phoneNumber" placeholder="Enter 10-digit phone number" maxlength="10" required />
+        <div class="error-message" id="phoneNumberError"></div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="email">Email Address *</label>
+      <input type="email" id="email" name="email" placeholder="example@example.com" required />
+      <div class="error-message" id="emailError"></div>
+    </div>
+
+    <div class="form-group">
+      <label for="aadharNumber">Aadhar Card Number *</label>
+      <input type="text" id="aadharNumber" name="aadharNumber" placeholder="Enter 12-digit Aadhar number" maxlength="12" required />
+      <div class="error-message" id="aadharError"></div>
+    </div>
+
+    <div class="row">
+      <div class="form-group">
+        <label for="checkInDate">Check In Date *</label>
+        <input type="date" id="checkInDate" name="checkInDate" required />
+        <div class="error-message" id="checkInDateError"></div>
+      </div>
+      <div class="form-group">
+        <label for="checkOutDate">Check Out Date *</label>
+        <input type="date" id="checkOutDate" name="checkOutDate" required />
+        <div class="error-message" id="checkOutDateError"></div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="purposeOfVisit">Purpose of Visit *</label>
+      <select id="purposeOfVisit" name="purposeOfVisit" required>
+        <option value="" disabled selected>Select the purpose</option>
+        <option value="Business">Business</option>
+        <option value="Leisure">Leisure</option>
+        <option value="Conference">Conference</option>
+        <option value="Other">Other</option>
+      </select>
+      <div class="error-message" id="purposeError"></div>
+    </div>
+
+    <div class="buttons">
+      <button type="submit">Submit</button>
+      <button type="button" id="resetBtn">Reset</button>
+    </div>
+  </form>
+
+  <div class="view-link">
+    <a href="view.html">View Submissions</a>
+  </div>
+
+  <script>
+    const form = document.getElementById('guestForm');
+    const successMessage = document.getElementById('successMessage');
+
+    // Input fields and corresponding error displays
+    const inputs = {
+      fullName: document.getElementById('fullName'),
+      phoneNumber: document.getElementById('phoneNumber'),
+      email: document.getElementById('email'),
+      aadharNumber: document.getElementById('aadharNumber'),
+      checkInDate: document.getElementById('checkInDate'),
+      checkOutDate: document.getElementById('checkOutDate'),
+      purposeOfVisit: document.getElementById('purposeOfVisit'),
+    };
+
+    const errors = {
+      fullName: document.getElementById('fullNameError'),
+      phoneNumber: document.getElementById('phoneNumberError'),
+      email: document.getElementById('emailError'),
+      aadharNumber: document.getElementById('aadharError'),
+      checkInDate: document.getElementById('checkInDateError'),
+      checkOutDate: document.getElementById('checkOutDateError'),
+      purposeOfVisit: document.getElementById('purposeError'),
+    };
+
+    // Validation functions
+    function validateName(name) {
+      return name.trim().length > 0;
+    }
+
+    function validatePhoneNumber(phone) {
+      return /^\d{10}$/.test(phone);
+    }
+
+    function validateEmail(email) {
+      // Simple email regex
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    }
+
+    function validateAadhar(aadhar) {
+      return /^\d{12}$/.test(aadhar);
+    }
+
+    function validateDate(date) {
+      return date !== "";
+    }
+
+    function clearErrors() {
+      Object.values(errors).forEach(e => {
+        e.textContent = "";
+        e.style.display = "none";
+      });
+      successMessage.style.display = "none";
+    }
+
+    function showError(field, message) {
+      errors[field].textContent = message;
+      errors[field].style.display = "block";
+    }
+
+    form.addEventListener('submit', function(event) {
+      event.preventDefault();
+      clearErrors();
+
+      let valid = true;
+
+      // Validate full name
+      if (!validateName(inputs.fullName.value)) {
+        showError("fullName", "Full Name is required.");
+        valid = false;
+      }
+
+      // Validate phone number
+      if (!validatePhoneNumber(inputs.phoneNumber.value)) {
+        showError("phoneNumber", "Phone Number must be exactly 10 digits.");
+        valid = false;
+      }
+
+      // Validate email
+      if (!validateEmail(inputs.email.value)) {
+        showError("email", "Please enter a valid email.");
+        valid = false;
+      }
+
+      // Validate Aadhar
+      if (!validateAadhar(inputs.aadharNumber.value)) {
+        showError("aadharNumber", "Aadhar Number must be exactly 12 digits.");
+        valid = false;
+      }
+
+      // Validate check-in date
+      if (!validateDate(inputs.checkInDate.value)) {
+        showError("checkInDate", "Check In Date is required.");
+        valid = false;
+      }
+
+      // Validate check-out date
+      if (!validateDate(inputs.checkOutDate.value)) {
+        showError("checkOutDate", "Check Out Date is required.");
+        valid = false;
+      } else if (inputs.checkOutDate.value < inputs.checkInDate.value) {
+        showError("checkOutDate", "Check Out Date cannot be before Check In Date.");
+        valid = false;
+      }
+
+      // Validate purpose of visit
+      if (inputs.purposeOfVisit.value === "") {
+        showError("purposeOfVisit", "Please select a purpose of visit.");
+        valid = false;
+      }
+
+      if (valid) {
+        // Prepare data object
+        const newEntry = {
+          fullName: inputs.fullName.value.trim(),
+          phoneNumber: inputs.phoneNumber.value.trim(),
+          email: inputs.email.value.trim(),
+          aadharNumber: inputs.aadharNumber.value.trim(),
+          checkInDate: inputs.checkInDate.value,
+          checkOutDate: inputs.checkOutDate.value,
+          purposeOfVisit: inputs.purposeOfVisit.value,
+        };
+
+        // Get existing data
+        let submissions = JSON.parse(localStorage.getItem('guestSubmissions')) || [];
+        submissions.push(newEntry);
+        localStorage.setItem('guestSubmissions', JSON.stringify(submissions));
+
+        // Show success message
+        successMessage.style.display = "block";
+
+        // Reset form
+        form.reset();
+
+        // Hide message after 3 seconds
+        setTimeout(() => {
+          successMessage.style.display = "none";
+        }, 3000);
+      }
+    });
+
+    // Reset button handler
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      form.reset();
+      clearErrors();
+    });
+  </script>
+
+</body>
+</html>

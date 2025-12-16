@@ -1,0 +1,5 @@
+@mixin box-style($color, $padding: 15px, $margin: 10px) {
+    border: 4px solid $color;
+    padding: $padding;
+    margin: $margin;
+}

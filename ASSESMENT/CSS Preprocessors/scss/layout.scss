@@ -1,0 +1,17 @@
+.outer-box {
+    @include box-style(#00bcd4, 20px, 20px); // light blue border
+    width: 600px;
+    margin: 40px auto;
+}
+
+.header-box {
+    @include box-style(#4CAF50); // green border
+}
+
+.desc {
+    margin-left: 10px;
+}
+
+.list-box {
+    @include box-style(#00008b); // dark blue border
+}
