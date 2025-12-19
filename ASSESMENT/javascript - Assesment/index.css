@@ -1,0 +1,26 @@
+body {
+  font-family: Arial, sans-serif;
+  padding: 20px;
+}
+
+.products, .cart {
+  display: flex;
+  gap: 20px;
+}
+
+.product, .cart-item {
+  border: 2px solid purple;
+  padding: 10px;
+  width: 180px;
+  text-align: center;
+}
+
+img {
+  width: 100px;
+  height: 100px;
+}
+
+button {
+  margin-top: 5px;
+  cursor: pointer;
+}
